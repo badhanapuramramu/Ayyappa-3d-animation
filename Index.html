@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayyappa Swamy 3D World</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#080313}
+canvas{display:block}
+#title{
+position:absolute;top:25px;width:100%;
+text-align:center;color:#ffd36a;
+font:bold 24px Georgia;
+text-shadow:0 0 18px orange;
+pointer-events:none
+}
+#footer{
+position:absolute;bottom:25px;width:100%;
+text-align:center;color:#ffe6ae;
+font:18px Georgia;
+pointer-events:none
+}
+</style>
+</head>
+<body>
+<div id="title">SWAMIYE SHARANAM AYYAPPA</div>
+<div id="footer">🙏 OM SRI AYYAPPAYA NAMAHA 🙏</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x09051b);
+scene.fog=new THREE.Fog(0x09051b,12,35);
+
+const camera=new THREE.PerspectiveCamera(
+55,innerWidth/innerHeight,0.1,100
+);
+camera.position.set(0,3,12);
+camera.lookAt(0,2,0);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff,1.2));
+
+const light=new THREE.PointLight(0xffaa33,150,25);
+light.position.set(0,6,4);
+scene.add(light);
+
+const gold=new THREE.MeshStandardMaterial({
+color:0xffc044,metalness:0.7,roughness:0.3
+});
+const dark=new THREE.MeshStandardMaterial({
+color:0x142c24,roughness:1
+});
+
+function sphere(x,y,z,sx,sy,sz,mat){
+const m=new THREE.Mesh(
+new THREE.SphereGeometry(1,32,24),mat
+);
+m.position.set(x,y,z);
+m.scale.set(sx,sy,sz);
+scene.add(m);
+return m;
+}
+
+function cylinder(x,y,z,r1,r2,h,mat){
+const m=new THREE.Mesh(
+new THREE.CylinderGeometry(r1,r2,h,32),mat
+);
+m.position.set(x,y,z);
+scene.add(m);
+return m;
+}
+
+// Ground
+const ground=new THREE.Mesh(
+new THREE.CircleGeometry(25,64),
+new THREE.MeshStandardMaterial({color:0x101a17})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.1;
+scene.add(ground);
+
+// Golden temple
+cylinder(0,1, -2,2.3,2.3,2,gold);
+const roof=new THREE.Mesh(
+new THREE.ConeGeometry(2.2,2.5,4),gold
+);
+roof.position.set(0,3.2,-2);
+roof.rotation.y=Math.PI/4;
+scene.add(roof);
+
+// Temple glowing entrance
+const entrance=new THREE.Mesh(
+new THREE.BoxGeometry(1.1,1.7,0.12),
+new THREE.MeshBasicMaterial({color:0xffa522})
+);
+entrance.position.set(0,0.9,-0.8);
+scene.add(entrance);
+
+// Golden Ayyappa-inspired devotional statue
+const statue=new THREE.Group();
+scene.add(statue);
+
+// Lotus-like seat
+const seat=cylinder(0,0.65,1,1.5,1.5,0.3,gold);
+
+// Seated legs
+sphere(-0.65,1.1,1.1,0.85,0.3,0.55,gold);
+sphere(0.65,1.1,1.1,0.85,0.3,0.55,gold);
+
+// Body
+sphere(0,2.15,1,0.7,1,0.45,gold);
+
+// Head
+sphere(0,3.45,1,0.48,0.52,0.42,gold);
+
+// Crown
+const crown=new THREE.Mesh(
+new THREE.ConeGeometry(0.4,0.9,24),gold
+);
+crown.position.set(0,4.12,1);
+scene.add(crown);
+
+// Arms
+function arm(x,rotation){
+const a=cylinder(x,2.1,1,0.14,0.18,1.35,gold);
+a.rotation.z=rotation;
+}
+arm(-0.8,-0.45);
+arm(0.8,0.45);
+
+// Glowing halo
+const halo=new THREE.Mesh(
+new THREE.TorusGeometry(0.9,0.045,16,100),
+new THREE.MeshBasicMaterial({color:0xffbd42})
+);
+halo.position.set(0,3.5,0.35);
+scene.add(halo);
+
+// Stars
+const stars=[];
+for(let i=0;i<180;i++){
+const s=sphere(
+(Math.random()-.5)*35,
+Math.random()*13,
+-8-Math.random()*15,
+0.035,0.035,0.035,
+new THREE.MeshBasicMaterial({color:0xffd78a})
+);
+stars.push(s);
+}
+
+// Forest trees
+for(let i=0;i<30;i++){
+const x=(Math.random()-.5)*28;
+const z=-5-Math.random()*12;
+const h=2+Math.random()*3;
+const trunk=cylinder(x,h/2,z,0.15,0.2,h,
+new THREE.MeshStandardMaterial({color:0x49301b}));
+const leaves=new THREE.Mesh(
+new THREE.ConeGeometry(1.1,h,8),dark
+);
+leaves.position.set(x,h+0.4,z);
+scene.add(leaves);
+}
+
+// Animation
+const clock=new THREE.Clock();
+
+function animate(){
+requestAnimationFrame(animate);
+const t=clock.getElapsedTime();
+
+halo.rotation.z=t*0.35;
+halo.material.opacity=0.7+Math.sin(t*2)*0.25;
+
+camera.position.x=Math.sin(t*0.18)*0.35;
+camera.lookAt(0,2,0);
+
+light.intensity=140+Math.sin(t*2)*20;
+
+stars.forEach((s,i)=>{
+s.position.y+=0.003;
+if(s.position.y>13)s.position.y=0;
+});
+
+renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
